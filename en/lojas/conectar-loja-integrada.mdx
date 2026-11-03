@@ -1,11 +1,11 @@
 ---
 title: "Connect Loja Integrada"
-description: "Linking your Loja Integrada store to Cliqo: products, orders, and the webhook that keeps the catalogue current."
+description: "Linking your Loja Integrada store to Cliqo: products and orders, with the catalogue updated on its own every hour."
 ---
 
-{/* tipo: how-to · prioridade: P0 · idioma: EN · fonte: locales settings.json, api/integrations/webhook/lojaintegrada, packages/integrations/src/lojaintegrada.ts · revisão: conferido contra o código em 28/09/2026 */}
+{/* tipo: how-to · prioridade: P0 · idioma: EN · fonte: locales settings.json, api/cron/sync-orders.js, packages/integrations/src/lojaintegrada.ts · revisão: conferido contra o código em 03/11/2026 */}
 
-Loja Integrada is one of Brazil's most widely used e-commerce platforms. Connecting it to Cliqo brings three things: your **product catalogue** (for emails with a product showcase), your **order history** (which feeds the RFM segmentation and attributed revenue), and a **webhook** that keeps the catalogue current without you doing anything.
+Loja Integrada is one of Brazil's most widely used e-commerce platforms. Connecting it to Cliqo brings three things: your **product catalogue** (for emails with a product showcase), your **order history** (which feeds the RFM segmentation and attributed revenue), and a catalogue that **updates on its own**, without you doing anything.
 
 ## Before you start
 
@@ -29,19 +29,9 @@ The first run sweeps your **entire history** and may take several passes: it rea
 
 ## Keeping the catalogue current
 
-Loja Integrada notifies Cliqo when a product is created, changed or deleted — but only once you paste the notification address into their panel.
+Cliqo updates the catalogue on its own **every hour**: it brings in the products created or changed since the last time. There is nothing to set up in the Loja Integrada panel.
 
-The address is specific to your account and looks like this:
-
-```
-https://app.cliqo.io/api/integrations/webhook/lojaintegrada/<your-id>
-```
-
-You will find the full address, already carrying your identifier, under **Settings → Integrations**, in the store card's *Webhook URL* field.
-
-**About the security of that address:** Loja Integrada does not sign the notifications it sends — we verified this in May 2026, and it is not a Cliqo limitation.
-
-Receiving the same notification twice causes no harm: the product is stored by SKU, so reprocessing rewrites the same row.
+If you changed a product and want to see it in Cliqo right away, use **New only (delta)** on the store card, under **Settings → Integrations**.
 
 ## If you would rather not integrate
 
@@ -51,7 +41,7 @@ That is the route for anyone on a plan without API access, or for a one-off load
 
 ## What the connection does not do
 
-- **It does not sync stock in real time.** The catalogue arrives when you sync, through file import and through change notifications; there is no lookup at send time.
+- **It does not sync stock in real time.** The catalogue arrives when you sync, through file import and through the hourly update; there is no lookup at send time.
 - **It does not change anything in your store.** The connection is read-only — Cliqo never creates, edits or cancels orders.
 - **It does not replace the pixel.** Orders tell you what was bought; the pixel tells you what was looked at and not bought. The two feed different segments.
 

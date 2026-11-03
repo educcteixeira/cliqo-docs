@@ -1,11 +1,11 @@
 ---
 title: "Conectar a Loja Integrada"
-description: "Ligar a sua loja da Loja Integrada à Cliqo: produtos, pedidos e o webhook que mantém o catálogo em dia."
+description: "Ligar a sua loja da Loja Integrada à Cliqo: produtos e pedidos, com o catálogo atualizado sozinho de hora em hora."
 ---
 
-{/* tipo: how-to · prioridade: P0 · idioma: pt-BR · fonte: locales settings.json, api/integrations/webhook/lojaintegrada, packages/integrations/src/lojaintegrada.ts · revisão: conferido contra o código em 28/09/2026 */}
+{/* tipo: how-to · prioridade: P0 · idioma: pt-BR · fonte: locales settings.json, api/cron/sync-orders.js, packages/integrations/src/lojaintegrada.ts · revisão: conferido contra o código em 03/11/2026 */}
 
-Ligar a Loja Integrada à Cliqo traz três coisas: o **catálogo de produtos** (para usar nos e-mails com vitrine), o **histórico de pedidos** (que alimenta o RFM e a receita atribuída) e um **webhook** que mantém o catálogo em dia sem você fazer nada.
+Ligar a Loja Integrada à Cliqo traz três coisas: o **catálogo de produtos** (para usar nos e-mails com vitrine), o **histórico de pedidos** (que alimenta o RFM e a receita atribuída) e o catálogo **atualizado sozinho**, sem você fazer nada.
 
 ## Antes de começar
 
@@ -29,19 +29,9 @@ A primeira execução varre o **histórico inteiro** e pode levar várias passad
 
 ## Manter o catálogo em dia
 
-A Loja Integrada avisa a Cliqo quando um produto é criado, alterado ou excluído — mas só se você colar o endereço de aviso no painel dela.
+A Cliqo atualiza o catálogo sozinha, **de hora em hora**: traz os produtos criados ou alterados desde a última vez. Não há nada para configurar no painel da Loja Integrada.
 
-O endereço é individual da sua conta e tem esta forma:
-
-```
-https://app.cliqo.io/api/integrations/webhook/lojaintegrada/<seu-id>
-```
-
-Você encontra o endereço completo, já com o seu identificador, em **Configurações → Integrações**, no campo *URL do webhook* do cartão da loja.
-
-**Sobre a segurança desse endereço:** a Loja Integrada não assina os avisos que envia — verificamos isso em maio de 2026, e não é uma limitação da Cliqo.
-
-Receber o mesmo aviso duas vezes não causa problema: o produto é gravado por SKU, então reprocessar regrava a mesma linha.
+Se você mudou um produto e quer vê-lo na Cliqo na hora, use **Apenas novidades (delta)** no cartão da loja, em **Configurações → Integrações**.
 
 ## Se preferir sem integração
 
@@ -51,7 +41,7 @@ Dá para trazer o catálogo por arquivo, sem conectar nada: em **Configurações
 
 ## O que a conexão não faz
 
-- **Não sincroniza estoque em tempo real.** O catálogo entra quando você sincroniza, pela importação de arquivo e pelos avisos de alteração; não há consulta a cada envio.
+- **Não sincroniza estoque em tempo real.** O catálogo entra quando você sincroniza, pela importação de arquivo e pela atualização de hora em hora; não há consulta a cada envio.
 - **Não altera nada na sua loja.** A conexão é de leitura — a Cliqo não cria, edita nem cancela pedidos.
 - **Não substitui o pixel.** Pedido conta o que foi comprado; o pixel conta o que foi olhado e não comprado. As duas coisas alimentam segmentos diferentes.
 
