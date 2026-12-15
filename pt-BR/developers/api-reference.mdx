@@ -15,11 +15,13 @@ Devolve a identidade e as capacidades da chave que chamou — e o relógio do se
 
 `server_time` é ISO-8601 em UTC. Ele existe para você notar uma diferença de relógio ou de fuso *antes* de concluir que um relatório está errado — o `GET /v1/reports/campaigns` recebe datas, e um dia de diferença é muito mais fácil de explicar quando dá para comparar os relógios.
 
+`brand.timezone` (nome IANA) e `brand.currency` (ISO 4217) são o fuso e a moeda cadastrados na conta da chave. Para pedir um dia inteiro ao `GET /v1/reports/campaigns`, converta esse dia, no fuso da conta, em `from`/`to`.
+
 ```json
 {
   "server_time": "2026-08-28T21:52:00.000Z",
   "account": { "id": "…", "name": "…" },
-  "brand":   { "id": "…", "name": "…", "slug": "principal" },
+  "brand":   { "id": "…", "name": "…", "slug": "principal", "timezone": "America/Sao_Paulo", "currency": "BRL" },
   "key":     { "id": "…", "name": "backend-prod" },
   "can":     { "ler": false, "enviar": true, "escreverContatos": true }
 }

@@ -15,11 +15,13 @@ Returns the identity and capabilities of the calling key — and the server's cl
 
 `server_time` is ISO-8601 UTC. It is there so you can spot a clock or timezone difference *before* concluding that a report is wrong — `GET /v1/reports/campaigns` takes dates, and an off-by-one day is much easier to explain when you can compare clocks.
 
+`brand.timezone` (an IANA name) and `brand.currency` (ISO 4217) are the timezone and currency set on the key's account. To ask `GET /v1/reports/campaigns` for a whole day, convert that day in the account's timezone into `from`/`to`.
+
 ```json
 {
   "server_time": "2026-08-28T21:52:00.000Z",
   "account": { "id": "…", "name": "…" },
-  "brand":   { "id": "…", "name": "…", "slug": "principal" },
+  "brand":   { "id": "…", "name": "…", "slug": "principal", "timezone": "America/Sao_Paulo", "currency": "BRL" },
   "key":     { "id": "…", "name": "backend-prod" },
   "can":     { "ler": false, "enviar": true, "escreverContatos": true }
 }
