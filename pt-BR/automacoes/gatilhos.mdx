@@ -15,7 +15,7 @@ O gatilho é a porta de entrada do fluxo. Entender **quem entra — e quem delib
 | **Lista Específica** | Quem for adicionado individualmente à lista escolhida. |
 | **Segmento Personalizado** | Quem **entrar** no segmento a partir da ativação do fluxo. |
 | **Carrinho Abandonado** | Quem foi ao carrinho, não comprou e ficou sem atividade pelo tempo escolhido em **Esperar sem atividade** (15 minutos por padrão, até 24 horas). Exige o pixel. |
-| **Navegação Abandonada** | Quem viu um produto e saiu, sem ir ao carrinho nem comprar nos últimos 7 dias, e ficou sem atividade pelo tempo escolhido em **Esperar sem atividade** (1 hora por padrão, até 24 horas). Exige o pixel. |
+| **Navegação abandonada** | Quem viu um produto e saiu, sem ir ao carrinho nem comprar nos últimos 7 dias, e ficou sem atividade pelo tempo escolhido em **Esperar sem atividade** (1 hora por padrão, até 24 horas). Exige o pixel. |
 | **Pós-Compra** | Quem teve pedido pago, via integração da loja. |
 | **Hora da recompra** | Quem comprou um produto que está acabando, pelo prazo de cada produto. O aviso sai, por padrão, 7 dias antes de acabar, às 9h. Uma compra nova suspende o aviso. Produto sem prazo não gera aviso. Exige os pedidos da loja. |
 | **Queda de preço** | Quem viu um produto que depois ficou mais barato e ainda não o comprou. Por padrão, vale para quedas de 10% ou mais e para quem viu o produto nos últimos 30 dias. Só contam as quedas a partir da ativação do fluxo, com o produto em estoque. Exige o pixel. |
@@ -31,7 +31,7 @@ Três comportamentos que parecem bug na primeira vez, mas são proteção:
 
 - **Importação nunca matricula sozinha.** Subir uma base de 6 mil contatos com um fluxo de boas-vindas ativo *não* dispara 6 mil boas-vindas — importado não é cadastro novo. O mesmo vale para adição **em massa** a uma lista com gatilho: só o vínculo individual matricula. A única porta é explícita: no passo **Enviar boas-vindas para estes contatos?** da importação, você pode pôr os contatos **novos** daquele lote numa régua de segmento — com opt-in de e-mail marketing declarado na importação, e só entra quem se encaixar no segmento (as réguas de novo cadastro e de lista ainda aparecem como **Em breve** ali).
 - **Segmento começa do zero.** Ao ativar um fluxo com gatilho de segmento, quem **já estava** no segmento não entra — só quem entrar dali em diante. Senão, ativar o fluxo seria um disparo em massa disfarçado.
-- **Carrinho tem intervalo de repetição.** O mesmo cliente que abandona carrinho toda semana não recebe a régua toda semana: há um intervalo de 7 dias entre matrículas. O mesmo intervalo vale para **Navegação Abandonada**, **Hora da recompra** e **Queda de preço**; na queda de preço, o mesmo produto também não volta para a mesma pessoa por 30 dias. No gatilho de segmento o intervalo é de 30 dias; em **Data / Aniversário**, uma vez por ano.
+- **Carrinho tem intervalo de repetição.** O mesmo cliente que abandona carrinho toda semana não recebe a régua toda semana: há um intervalo de 7 dias entre matrículas. O mesmo intervalo vale para **Navegação abandonada**, **Hora da recompra** e **Queda de preço**; na queda de preço, o mesmo produto também não volta para a mesma pessoa por 30 dias. No gatilho de segmento o intervalo é de 30 dias; em **Data / Aniversário**, uma vez por ano.
 
 Se você **quer** enviar para uma base existente, o instrumento certo é uma campanha, não um fluxo.
 
