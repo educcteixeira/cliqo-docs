@@ -1,15 +1,15 @@
 ---
 title: "Connect Shopify"
-description: "Linking your Shopify store to Cliqo by authorization: what comes in (catalogue, orders and buyers), how often, and how the purchase reaches the pixel."
+description: "Linking your Shopify store to Cliqo by authorization: what comes in (catalogue, orders and customers), how often, and how the purchase reaches the pixel."
 ---
 
-{/* tipo: tarefa · prioridade: P1 · idioma: EN · fonte: apps/web/src/routes/integracoes/ShopifyConectar.tsx, ShopifyRetorno.tsx, routes/Settings.tsx (IntegrationsTab), lib/shopify-conexao.ts, api/integrations/shopify/iniciar.js + trocar.js, api/_lib/shopify-oauth.js, api/_lib/shopify-custom-pixel.js, api/integrations/store/sync.js, api/cron/sync-orders.js, packages/integrations/src/shopify.ts, vercel.json, locales settings.json · revisão: conferido contra o código em 28/09/2026 */}
+{/* tipo: tarefa · prioridade: P1 · idioma: EN · fonte: apps/web/src/routes/integracoes/ShopifyConectar.tsx, ShopifyRetorno.tsx, routes/v2/configuracoes/secao-loja.tsx, lib/shopify-conexao.ts, api/integrations/shopify/iniciar.js + trocar.js + religar-pixel.js, api/_lib/shopify-conectar.js, api/_lib/shopify-oauth.js, api/_lib/shopify-webhooks.js, api/_lib/shopify-web-pixel.js, api/_lib/clientes-sem-pedido.js, api/integrations/webhook/shopify.js, api/integrations/store/sync.js, api/cron/sync-orders.js, packages/integrations/src/shopify.ts, vercel.json, locales settings.json · revisão: conferido contra o código em 25/12/2026 */}
 
-Connecting Shopify to Cliqo brings three things: your **product catalogue** (for emails with a product showcase), your **orders** (which feed the RFM segmentation and attributed revenue) and your **buyers**, who become contacts in your base.
+Connecting Shopify to Cliqo brings three things: your **product catalogue** (for emails with a product showcase), your **orders** (which feed the RFM segmentation and attributed revenue) and your **customers**, who become contacts in your base.
 
 On Shopify there is no key to copy and paste. You **authorize Cliqo inside Shopify itself** and come back here.
 
-The connection is **read-only**: Cliqo reads products, orders and customers, and changes nothing in your store.
+Cliqo **reads** products, orders and customers, and changes none of them. The only thing it installs in the store is Cliqo's own **purchase pixel**.
 
 ## Before you start
 
@@ -26,11 +26,11 @@ You will also need:
 ## Connecting
 
 <Steps>
-  <Step title="Open the integrations">
-    Under **Settings › Integrations**, tap **Connect new store**.
+  <Step title="Open the account's store">
+    Under **Settings › Store and products**, tap **Connect store**.
   </Step>
   <Step title="Choose Shopify">
-    Under **Platform**, choose **Shopify**.
+    In the window that opens, next to *Is it a Shopify store?*, tap **Connect Shopify**.
   </Step>
   <Step title="Enter the domain">
     In the **Shopify store domain** field, type the domain ending in `.myshopify.com`. Typing just the name before `.myshopify.com` also works.
@@ -39,10 +39,10 @@ You will also need:
     Tap **Connect with Shopify**. The screen shows **Taking you to Shopify…** and opens Shopify.
   </Step>
   <Step title="Authorize">
-    On Shopify, check the access being requested — all of it read-only — and confirm the installation.
+    On Shopify, check the access being requested (reading products, orders and customers, and the Cliqo pixel) and confirm the installation.
   </Step>
   <Step title="Come back to Cliqo">
-    Shopify sends you back to Cliqo. You will see **Connecting your Shopify store…** and then **Store connected**. Tap **View integrations** and open the **Integrations** tab: the store shows up in the list.
+    Shopify sends you back to Cliqo. You will see **Connecting your Shopify store…** and then **Store connected**. Tap **View integrations**: the store shows up under **Connected store**. If the purchase pixel was not turned on, the same screen says so and tells you why.
   </Step>
 </Steps>
 
@@ -50,40 +50,41 @@ You will also need:
 Do it all in one go, in the same browser where you are logged in to Cliqo. The connection request is valid for a few minutes and only for the account that started it.
 </Tip>
 
-{/* print: Settings › Integrations with Shopify selected and the domain field */}
+{/* print: the Connect Shopify screen with the domain field */}
 
 Each account links **one Shopify store**. Connecting again updates the existing connection.
 
-## Bringing in the catalogue
+## The catalogue
 
-The catalogue **does not come in on its own** after connecting. On the Shopify card, under **Settings › Integrations**, tap **Sync everything**.
+The catalogue comes in **on its own**. The first load starts a few minutes after connecting. While it runs, the store shows as **bringing in the data**.
 
-After the first time you will also see **New only (delta)**, which brings only what changed since the last sync.
+After that, Shopify notifies Cliqo when a product is created, changed or deleted, and the change arrives in seconds. As a backup, Cliqo also checks for catalogue changes every hour.
 
-Shopify does not notify Cliqo when a product changes. For the catalogue to keep up with prices, stock and new products, sync again.
+To check right away, tap **Update now** under **Settings › Store and products**.
 
-Two things about how the catalogue comes in:
+Three things about how the catalogue comes in:
 
 - **Shopify collections become the categories.** A product that sits in several collections comes in with **one** of them.
 - **Products without a SKU come in too.** Cliqo creates its own code for them.
+- **A product deleted on Shopify becomes inactive in Cliqo.** It is not deleted from your catalogue.
 
 ## The orders
 
-Orders arrive **on their own**. On Shopify there is no button to pull orders.
+Orders also arrive **on their own**.
 
 The first read starts a few minutes after connecting and sweeps the store's **order history** in several passes. While that first sweep runs, **no customer is enrolled into a flow because of those orders** — that would send a post-purchase message about a months-old order. Only orders that arrive afterwards reach the triggers.
 
-After the first sweep, Cliqo fetches new orders **once a day, early in the morning**. It is not real time: an order placed today shows up the next day.
+After the first sweep, Shopify notifies Cliqo when an order is paid, changed or cancelled, and it arrives in seconds. As a backup, Cliqo also checks for new orders every 5 minutes.
 
-Orders appear under **Audience › Orders**. Cancelled or refunded orders are left out.
+Orders appear under **Audience › Orders**. If an order already in Cliqo is cancelled or refunded in the store, its status changes here too. An order that arrives already cancelled or refunded is left out.
 
-## The buyers
+## The customers
 
 Each order **with an email address** creates or updates the contact of whoever bought. Orders without an email are left out: without an email there is no way to know who bought.
 
-Shopify customers who never bought do **not** come in through this connection.
+People who **never bought** also come in, but only if they are **subscribed to email marketing** on Shopify. This does not put them into any flow, not even the welcome one: they are existing store customers, not new signups.
 
-**Consent:** a buyer only gets email marketing permission if they are **subscribed to marketing** on Shopify. Everyone else enters the base without that permission. Contacts you deleted, or who unsubscribed in Cliqo, do not come back through the sync. More in [Understand consent and opt-in](/en/gestao-de-dados/entenda-consentimento).
+**Consent:** a customer only gets email marketing permission if they are subscribed on Shopify. Anyone who bought without subscribing enters the base without that permission. Contacts you deleted, or who unsubscribed in Cliqo, do not come back through the sync. More in [Understand consent and opt-in](/en/gestao-de-dados/entenda-consentimento).
 
 ## The pixel on Shopify
 
@@ -92,37 +93,39 @@ On Shopify, the pixel has **two pieces**:
 | Piece | What it measures | Where it goes |
 |---|---|---|
 | Theme pixel | Browsing, products viewed, cart, clicks coming from email | In the store theme, as in [Install the pixel](/en/lojas/instalar-o-pixel) |
-| Purchase pixel | The completed purchase | On Shopify, under **Settings → Customer events**, as a custom pixel |
+| Purchase pixel | The checkout and the completed purchase | Cliqo installs it when you connect the store. There is no code to paste |
 
 Shopify's thank-you page no longer accepts theme scripts. That is why the theme pixel **does not see the purchase**, and the *"Recording a purchase"* step in the pixel article does not apply on Shopify.
 
-The **purchase pixel code is generated by the Cliqo team** for your account. There is no button for it in the app: ask at [contato@cliqo.io](mailto:contato@cliqo.io). On Shopify, add a custom pixel, name it "Cliqo", paste the code without changing anything, save and connect.
+If the purchase pixel was not turned on when you connected, or if someone removed it, tap **Turn the pixel back on** under **Settings › Store and products**. If it is already on, nothing is duplicated.
 
-This pixel also sends the buyer's email. That is what links the purchase to the contact, even when the person did not come from one of your emails.
+The purchase pixel also sends the buyer's email. That is what links the purchase to the contact, even when the person did not come from one of your emails.
 
 The privacy obligations in the [pixel article](/en/lojas/instalar-o-pixel) apply here too: your privacy policy needs to say the store uses a tracking pixel.
 
 ## What the connection does not do
 
-- **It does not change anything in your store.** Cliqo only reads.
-- **It is not real time.** Orders come in once a day; products, when you sync.
-- **It does not use a webhook.** The Shopify card shows a **Webhook URL** field, but it does not apply to Shopify. Do not paste that address anywhere.
+- **It does not change the store's products, orders or customers.** Cliqo only installs its own pixel.
+- **It does not need any setup on Shopify.** Order and product notifications are turned on by themselves when you connect. There is no address to copy.
 - **It does not replace the pixel.** Orders tell you what was bought; the pixel tells you what was looked at and not bought.
 
-If you tap **Disconnect**, Cliqo stops reading the store. Products already synced stay under **Products**.
+If you tap **Disconnect**, Cliqo stops reading the store. Customers and orders that already arrived stay in Cliqo. The store's products become **inactive** and leave your emails until you connect again.
 
 ## When something does not add up
 
 | Message or symptom | What to do |
 |---|---|
 | *That store domain isn't valid.* | Use the domain ending in `.myshopify.com`, not the store's public address. |
-| *This return link is no longer valid…* | The request expired or was opened in a different account. Start again under **Settings › Integrations**. |
+| *This return link is no longer valid…* | The request expired or was opened in a different account. Start again under **Settings › Store and products**. |
 | *Shopify refused the exchange…* | The return page was reloaded or opened twice. Connect again. |
 | *Shopify authorized, but the access didn't pass verification.* | Check that you accepted all the access on Shopify and try again. |
 | *The Shopify integration isn't configured on the server yet.* | That is on our side. Let us know. |
-| The catalogue is empty | Tap **Sync everything** on the Shopify card. |
-| Today's order does not show up | Wait for the next day's read. |
-| There are fewer contacts than Shopify customers | Only people who bought and have an email on the order come in. |
+| *The Cliqo pixel was not turned on: the store needs to authorize again.* | The store authorized Cliqo before the pixel existed. Connect Shopify once more. |
+| *The Cliqo pixel was not turned on: this store already has a Cliqo pixel.* | Write to us. Nothing was changed in the store. |
+| *The Cliqo pixel could not be turned on right now.* | Wait a few minutes and tap **Turn the pixel back on**. |
+| The catalogue is empty right after connecting | The first load is still arriving. Wait for the store to leave **bringing in the data**. |
+| A new order does not show up | Wait a few minutes and check that it has an email. |
+| There are fewer contacts than Shopify customers | People who bought with an email on the order come in, and so do people subscribed to email marketing. |
 
 If it persists, write to us at [contato@cliqo.io](mailto:contato@cliqo.io).
 

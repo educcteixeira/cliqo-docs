@@ -1,15 +1,15 @@
 ---
 title: "Conectar a Shopify"
-description: "Ligar a sua loja Shopify à Cliqo por autorização: o que entra (catálogo, pedidos e compradores), com que frequência, e como a compra chega pelo pixel."
+description: "Ligar a sua loja Shopify à Cliqo por autorização: o que entra (catálogo, pedidos e clientes), com que frequência, e como a compra chega pelo pixel."
 ---
 
-{/* tipo: tarefa · prioridade: P1 · fonte: apps/web/src/routes/integracoes/ShopifyConectar.tsx, ShopifyRetorno.tsx, routes/Settings.tsx (IntegrationsTab), lib/shopify-conexao.ts, api/integrations/shopify/iniciar.js + trocar.js, api/_lib/shopify-oauth.js, api/_lib/shopify-custom-pixel.js, api/integrations/store/sync.js, api/cron/sync-orders.js, packages/integrations/src/shopify.ts, vercel.json, locales settings.json · revisão: conferido contra o código em 28/09/2026 */}
+{/* tipo: tarefa · prioridade: P1 · fonte: apps/web/src/routes/integracoes/ShopifyConectar.tsx, ShopifyRetorno.tsx, routes/v2/configuracoes/secao-loja.tsx, lib/shopify-conexao.ts, api/integrations/shopify/iniciar.js + trocar.js + religar-pixel.js, api/_lib/shopify-conectar.js, api/_lib/shopify-oauth.js, api/_lib/shopify-webhooks.js, api/_lib/shopify-web-pixel.js, api/_lib/clientes-sem-pedido.js, api/integrations/webhook/shopify.js, api/integrations/store/sync.js, api/cron/sync-orders.js, packages/integrations/src/shopify.ts, vercel.json, locales settings.json · revisão: conferido contra o código em 25/12/2026 */}
 
-Ligar a Shopify à Cliqo traz três coisas: o **catálogo de produtos** (para os e-mails com vitrine), os **pedidos** (que alimentam a régua RFM e a receita atribuída) e os **compradores**, que viram contatos na sua base.
+Ligar a Shopify à Cliqo traz três coisas: o **catálogo de produtos** (para os e-mails com vitrine), os **pedidos** (que alimentam a régua RFM e a receita atribuída) e os **clientes**, que viram contatos na sua base.
 
 Na Shopify não existe chave para copiar e colar. Você **autoriza a Cliqo dentro da própria Shopify** e volta para cá.
 
-A conexão é **só de leitura**: a Cliqo lê produtos, pedidos e clientes, e não altera nada na sua loja.
+A Cliqo **lê** produtos, pedidos e clientes, e não altera nenhum deles. A única coisa que ela instala na loja é o **pixel de compra** da própria Cliqo.
 
 ## Antes de começar
 
@@ -26,11 +26,11 @@ Você também vai precisar de:
 ## Conectar
 
 <Steps>
-  <Step title="Abra as integrações">
-    Em **Configurações › Integrações**, toque em **Conectar nova loja**.
+  <Step title="Abra a loja da conta">
+    Em **Configurações › Loja e produtos**, toque em **Conectar loja**.
   </Step>
   <Step title="Escolha a Shopify">
-    Em **Plataforma**, escolha **Shopify**.
+    Na janela que abre, ao lado de *A loja é Shopify?*, toque em **Conectar a Shopify**.
   </Step>
   <Step title="Informe o domínio">
     No campo **Domínio da loja na Shopify**, digite o domínio terminado em `.myshopify.com`. Também serve digitar só o nome antes do `.myshopify.com`.
@@ -39,10 +39,10 @@ Você também vai precisar de:
     Toque em **Conectar com Shopify**. A tela mostra **Levando você pra Shopify…** e abre a Shopify.
   </Step>
   <Step title="Autorize">
-    Na Shopify, confira os acessos pedidos — todos de leitura — e confirme a instalação.
+    Na Shopify, confira os acessos pedidos (leitura de produtos, pedidos e clientes, e o pixel da Cliqo) e confirme a instalação.
   </Step>
   <Step title="Volte para a Cliqo">
-    A Shopify devolve você para a Cliqo. Aparece **Conectando sua loja Shopify…** e, em seguida, **Loja conectada**. Toque em **Ver integrações** e abra a aba **Integrações**: a loja aparece na lista.
+    A Shopify devolve você para a Cliqo. Aparece **Conectando sua loja Shopify…** e, em seguida, **Loja conectada**. Toque em **Ver integrações**: a loja aparece em **Loja conectada**. Se o pixel de compra não tiver sido ligado, a mesma tela avisa e diz por quê.
   </Step>
 </Steps>
 
@@ -50,40 +50,41 @@ Você também vai precisar de:
 Faça tudo de uma vez, no mesmo navegador em que você está logado na Cliqo. O pedido de conexão vale por poucos minutos e só para a conta que o começou.
 </Tip>
 
-{/* print: Configurações › Integrações com a Shopify escolhida e o campo de domínio */}
+{/* print: a tela de conectar a Shopify com o campo de domínio */}
 
 Cada conta liga **uma loja Shopify**. Conectar de novo atualiza a conexão que já existe.
 
-## Trazer o catálogo
+## O catálogo
 
-O catálogo **não entra sozinho** depois da conexão. No cartão da Shopify, em **Configurações › Integrações**, toque em **Sincronizar tudo**.
+O catálogo entra **sozinho**. A primeira carga começa poucos minutos depois da conexão. Enquanto ela acontece, a loja aparece como **trazendo os dados**.
 
-Depois da primeira vez aparece também **Apenas novidades (delta)**, que traz só o que mudou desde a última sincronização.
+Depois disso, a Shopify avisa a Cliqo quando um produto é criado, alterado ou apagado, e a mudança chega em segundos. Como reserva, a Cliqo também confere as novidades do catálogo de hora em hora.
 
-A Shopify não avisa a Cliqo quando um produto muda. Para o catálogo acompanhar preço, estoque e produtos novos, sincronize de novo.
+Se quiser conferir na hora, toque em **Atualizar agora**, em **Configurações › Loja e produtos**.
 
-Duas coisas sobre como o catálogo entra:
+Três coisas sobre como o catálogo entra:
 
 - **As coleções da Shopify viram as categorias.** Um produto que está em várias coleções entra com **uma** delas.
 - **Produto sem SKU também entra.** A Cliqo cria um código próprio para ele.
+- **Produto apagado na Shopify fica inativo na Cliqo.** Ele não é apagado do seu catálogo.
 
 ## Os pedidos
 
-Os pedidos chegam **sozinhos**. Na Shopify não há botão para puxar pedidos.
+Os pedidos também chegam **sozinhos**.
 
 A primeira leitura começa poucos minutos depois da conexão e varre o **histórico de pedidos** da loja em várias passadas. Enquanto essa primeira varredura acontece, **nenhum cliente é matriculado em fluxo por essas compras** — seria mandar mensagem de pós-compra por um pedido de meses atrás. Só os pedidos que chegarem depois entram nos gatilhos.
 
-Depois da primeira varredura, a Cliqo busca os pedidos novos **uma vez por dia, de manhã cedo**. Não é em tempo real: um pedido feito hoje aparece no dia seguinte.
+Depois da primeira varredura, a Shopify avisa a Cliqo quando um pedido é pago, alterado ou cancelado, e ele chega em segundos. Como reserva, a Cliqo também confere os pedidos novos a cada 5 minutos.
 
-Os pedidos aparecem em **Público › Pedidos**. Pedidos cancelados ou reembolsados ficam de fora.
+Os pedidos aparecem em **Público › Pedidos**. Se um pedido que já está na Cliqo for cancelado ou reembolsado na loja, o status dele muda aqui também. Pedido que já chega cancelado ou reembolsado fica de fora.
 
-## Os compradores
+## Os clientes
 
 Cada pedido **com e-mail** cria ou atualiza o contato de quem comprou. Pedido sem e-mail fica de fora: sem e-mail não há como saber quem comprou.
 
-Clientes da Shopify que nunca compraram **não** entram por essa conexão.
+Quem **nunca comprou** também entra, mas só se estiver **inscrito para receber e-mail marketing** na Shopify. Esses contatos não entram em nenhum fluxo por causa disso, nem no de boas-vindas: são clientes antigos da loja, não cadastros novos.
 
-**Consentimento:** o comprador só ganha permissão de e-mail marketing se estiver **inscrito para receber marketing** na Shopify. Os demais entram na base sem essa permissão. Contatos que você excluiu ou que se descadastraram na Cliqo não voltam pela sincronização. Mais em [Entenda consentimento e opt-in](/pt-BR/gestao-de-dados/entenda-consentimento).
+**Consentimento:** o cliente só ganha permissão de e-mail marketing se estiver inscrito na Shopify. Quem comprou sem se inscrever entra na base sem essa permissão. Contatos que você excluiu ou que se descadastraram na Cliqo não voltam pela sincronização. Mais em [Entenda consentimento e opt-in](/pt-BR/gestao-de-dados/entenda-consentimento).
 
 ## O pixel na Shopify
 
@@ -92,37 +93,39 @@ Na Shopify, o pixel tem **duas peças**:
 | Peça | O que mede | Onde vai |
 |---|---|---|
 | Pixel do tema | Navegação, produtos vistos, carrinho, clique vindo do e-mail | No tema da loja, como em [Instalar o pixel](/pt-BR/lojas/instalar-o-pixel) |
-| Pixel de compra | A compra concluída | Na Shopify, em **Configurações → Eventos de clientes** (*Settings → Customer events*), como pixel personalizado |
+| Pixel de compra | O checkout e a compra concluída | A Cliqo instala ao conectar a loja. Não há código para colar |
 
 A página de obrigado da Shopify não aceita mais scripts do tema. Por isso o pixel do tema **não vê a compra**, e o passo *"Marcar uma compra"* do artigo do pixel não vale na Shopify.
 
-O **código do pixel de compra é gerado pela equipe da Cliqo** para a sua conta. Não há botão no app para isso: peça em [contato@cliqo.io](mailto:contato@cliqo.io). Na Shopify, adicione um pixel personalizado, dê o nome "Cliqo", cole o código sem alterar nada, salve e conecte.
+Se o pixel de compra não tiver sido ligado na conexão, ou se alguém o tiver removido, toque em **Religar o pixel**, em **Configurações › Loja e produtos**. Se ele já estiver ligado, nada é duplicado.
 
-Esse pixel também envia o e-mail de quem comprou. É o que liga a compra ao contato, mesmo quando a pessoa não veio de um e-mail seu.
+O pixel de compra também envia o e-mail de quem comprou. É o que liga a compra ao contato, mesmo quando a pessoa não veio de um e-mail seu.
 
 As obrigações de privacidade do [artigo do pixel](/pt-BR/lojas/instalar-o-pixel) valem aqui também: a sua política de privacidade precisa dizer que a loja usa pixel de rastreamento.
 
 ## O que a conexão não faz
 
-- **Não altera nada na sua loja.** A Cliqo só lê.
-- **Não é em tempo real.** Pedidos entram uma vez por dia; produtos, quando você sincroniza.
-- **Não usa webhook.** O cartão da Shopify mostra um campo **URL do webhook**, mas na Shopify ele não se aplica. Não cole esse endereço em lugar nenhum.
+- **Não altera produtos, pedidos nem clientes da loja.** A Cliqo só instala o próprio pixel.
+- **Não pede configuração na Shopify.** Os avisos de pedido e de produto são ligados sozinhos na conexão. Não há endereço para copiar.
 - **Não substitui o pixel.** O pedido conta o que foi comprado; o pixel conta o que foi olhado e não comprado.
 
-Se você tocar em **Desconectar**, a Cliqo para de ler a loja. Os produtos já sincronizados continuam em **Produtos**.
+Se você tocar em **Desconectar**, a Cliqo para de ler a loja. Os clientes e os pedidos que já chegaram continuam na Cliqo. Os produtos da loja ficam **inativos** e saem dos e-mails até você conectar de novo.
 
 ## Quando algo não bate
 
 | Mensagem ou sintoma | O que fazer |
 |---|---|
 | *O domínio da loja não é válido.* | Use o domínio terminado em `.myshopify.com`, não o endereço da loja. |
-| *Este link de retorno não vale mais…* | O pedido expirou ou foi aberto em outra conta. Comece de novo em **Configurações › Integrações**. |
+| *Este link de retorno não vale mais…* | O pedido expirou ou foi aberto em outra conta. Comece de novo em **Configurações › Loja e produtos**. |
 | *A Shopify recusou a troca…* | A página de retorno foi recarregada ou aberta duas vezes. Refaça a conexão. |
 | *A Shopify autorizou, mas o acesso não passou na verificação.* | Confira se você aceitou todos os acessos na Shopify e tente de novo. |
 | *A integração com a Shopify ainda não está configurada no servidor.* | É do nosso lado. Fale com a gente. |
-| O catálogo está vazio | Toque em **Sincronizar tudo** no cartão da Shopify. |
-| O pedido de hoje não aparece | Espere a leitura do dia seguinte. |
-| Há menos contatos do que clientes na Shopify | Só entra quem comprou e tem e-mail no pedido. |
+| *O pixel da Cliqo não foi ligado: a loja precisa autorizar de novo.* | A loja autorizou a Cliqo antes de o pixel existir. Conecte a Shopify mais uma vez. |
+| *O pixel da Cliqo não foi ligado: esta loja já tem um pixel da Cliqo.* | Fale com a gente. Nada foi alterado na loja. |
+| *O pixel da Cliqo não foi ligado agora.* | Espere alguns minutos e toque em **Religar o pixel**. |
+| O catálogo está vazio logo depois de conectar | A primeira carga ainda está chegando. Espere a loja sair de **trazendo os dados**. |
+| Um pedido novo não aparece | Espere alguns minutos e confira se ele tem e-mail. |
+| Há menos contatos do que clientes na Shopify | Entra quem comprou com e-mail no pedido e quem está inscrito para receber e-mail marketing. |
 
 Persistindo, fale com a gente em [contato@cliqo.io](mailto:contato@cliqo.io).
 

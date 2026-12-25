@@ -3,7 +3,7 @@ title: "Orders: where they come from and what each column shows"
 description: "Where your store's orders and Cliqo's charges come from, how often they arrive, and why the screen's total isn't attributed revenue."
 ---
 
-{/* tipo: entenda · prioridade: P1 · idioma: EN · fonte: apps/web/src/routes/Orders.tsx, apps/web/src/routes/Settings.tsx, api/integrations/store/sync.js, api/cron/sync-orders.js, vercel.json, packages/integrations/src/index.ts, api/order/create.js, api/pix/quick-charge.js, api/_lib/whatsapp-payment-reply.js, api/orders/import.js, api/cron/expire-stale-orders.js, packages/db/sql/605_conversoes_canonicas_aceita_intervalo.sql · revisão: conferido contra o código em 28/09/2026 */}
+{/* tipo: entenda · prioridade: P1 · idioma: EN · fonte: apps/web/src/routes/Orders.tsx, apps/web/src/routes/v2/configuracoes/secao-loja.tsx, api/integrations/store/sync.js, api/cron/sync-orders.js, vercel.json, packages/integrations/src/index.ts, api/order/create.js, api/pix/quick-charge.js, api/_lib/whatsapp-payment-reply.js, api/orders/import.js, api/cron/expire-stale-orders.js, packages/db/sql/605_conversoes_canonicas_aceita_intervalo.sql · revisão: conferido contra o código em 25/12/2026 */}
 
 The **Orders** screen shows, in one place, the orders that came in from your store and the charges Cliqo generated for your customers. To get there, open **Audience › Orders** in the side menu.
 
@@ -26,13 +26,13 @@ The **pixel doesn't create orders**. It records what people do on your site, and
 
 ## How often store orders arrive
 
-Store orders **don't arrive instantly**. Cliqo fetches new orders **once a day**.
+Cliqo fetches new store orders on its own, **every 5 minutes**. On **Shopify**, the store itself notifies Cliqo, and the order arrives in seconds.
 
-- **Newly connected store:** right after you connect, Cliqo starts bringing in your order history, in stages, until it's done. After that, it switches to the daily fetch.
-- **Loja Integrada:** to fetch right away, use **Update orders now** under **Settings › Integrations**. That button only exists for Loja Integrada.
+- **Newly connected store:** right after you connect, Cliqo starts bringing in your order history, in stages, until it's done. After that, it fetches only the new ones.
+- **Loja Integrada and Vnda:** to fetch right away, use **Update now** under **Settings › Store and products**. For other stores, that button updates products only.
 
 <Warning>
-The "Auto-refreshes every 15s" note at the top of the screen is about the **screen**, not the store. Every 15 seconds the screen re-reads what's already in Cliqo. That's how a Cliqo charge turns **Paid** without you reloading the page. A new store order only shows up after the next daily fetch (or, for Loja Integrada, after **Update orders now**).
+The "Auto-refreshes every 15s" note at the top of the screen is about the **screen**, not the store. Every 15 seconds the screen re-reads what's already in Cliqo. That's how a Cliqo charge turns **Paid** without you reloading the page. A new store order shows up once it reaches Cliqo.
 </Warning>
 
 The sync **doesn't bring in** cancelled or refunded orders, orders without a buyer email, zero-value orders, or orders from emails on your [suppression list](/en/gestao-de-dados/supressoes). Each order is linked to the contact by the buyer's email.

@@ -3,7 +3,7 @@ title: "Pedidos: de onde vêm e o que cada coluna mostra"
 description: "De onde vêm os pedidos da sua loja e as cobranças da Cliqo, com que frequência chegam e por que o total da tela não é a receita atribuída."
 ---
 
-{/* tipo: entenda · prioridade: P1 · fonte: apps/web/src/routes/Orders.tsx, apps/web/src/routes/Settings.tsx, api/integrations/store/sync.js, api/cron/sync-orders.js, vercel.json, packages/integrations/src/index.ts, api/order/create.js, api/pix/quick-charge.js, api/_lib/whatsapp-payment-reply.js, api/orders/import.js, api/cron/expire-stale-orders.js, packages/db/sql/605_conversoes_canonicas_aceita_intervalo.sql · revisão: conferido contra o código em 28/09/2026 */}
+{/* tipo: entenda · prioridade: P1 · fonte: apps/web/src/routes/Orders.tsx, apps/web/src/routes/v2/configuracoes/secao-loja.tsx, api/integrations/store/sync.js, api/cron/sync-orders.js, vercel.json, packages/integrations/src/index.ts, api/order/create.js, api/pix/quick-charge.js, api/_lib/whatsapp-payment-reply.js, api/orders/import.js, api/cron/expire-stale-orders.js, packages/db/sql/605_conversoes_canonicas_aceita_intervalo.sql · revisão: conferido contra o código em 25/12/2026 */}
 
 A tela **Pedidos** mostra, num lugar só, os pedidos que chegaram da sua loja e as cobranças que a Cliqo gerou para os seus clientes. Para chegar nela, abra **Público › Pedidos** no menu lateral.
 
@@ -26,13 +26,13 @@ O **pixel não cria pedidos**. Ele registra o que as pessoas fazem no site, e as
 
 ## Com que frequência os pedidos da loja chegam
 
-Os pedidos da loja **não chegam na hora**. A Cliqo busca os pedidos novos **uma vez por dia**.
+A Cliqo busca os pedidos novos da loja sozinha, **a cada 5 minutos**. Na **Shopify**, a própria loja avisa a Cliqo, e o pedido chega em segundos.
 
-- **Loja recém-conectada:** logo depois da conexão, a Cliqo começa a trazer o histórico de pedidos, em etapas, até terminar. Depois disso, passa para a busca diária.
-- **Loja Integrada:** se quiser buscar na hora, use **Atualizar pedidos agora** em **Configurações › Integrações**. Esse botão só existe para a Loja Integrada.
+- **Loja recém-conectada:** logo depois da conexão, a Cliqo começa a trazer o histórico de pedidos, em etapas, até terminar. Depois disso, passa a buscar só os novos.
+- **Loja Integrada e Vnda:** se quiser buscar na hora, use **Atualizar agora** em **Configurações › Loja e produtos**. Nas outras lojas, esse botão atualiza só os produtos.
 
 <Warning>
-O aviso "Atualiza a cada 15s" no topo da tela fala da **tela**, não da loja. A cada 15 segundos a tela relê o que já está na Cliqo. É assim que uma cobrança da Cliqo vira **Pago** sem você recarregar a página. Um pedido novo da loja só aparece depois da próxima busca diária (ou, na Loja Integrada, depois de **Atualizar pedidos agora**).
+O aviso "Atualiza a cada 15s" no topo da tela fala da **tela**, não da loja. A cada 15 segundos a tela relê o que já está na Cliqo. É assim que uma cobrança da Cliqo vira **Pago** sem você recarregar a página. Um pedido novo da loja aparece depois que ele chega à Cliqo.
 </Warning>
 
 A sincronização **não traz** pedidos cancelados ou estornados, pedidos sem e-mail do comprador, pedidos de valor zero nem pedidos de e-mails que estão na sua [lista de supressões](/pt-BR/gestao-de-dados/supressoes). Cada pedido fica ligado ao contato pelo e-mail do comprador.

@@ -3,7 +3,7 @@ title: "Connect Loja Integrada"
 description: "Linking your Loja Integrada store to Cliqo: products and orders, with the catalogue updated on its own every hour."
 ---
 
-{/* tipo: how-to · prioridade: P0 · idioma: EN · fonte: locales settings.json, api/cron/sync-orders.js, packages/integrations/src/lojaintegrada.ts · revisão: conferido contra o código em 03/11/2026 */}
+{/* tipo: how-to · prioridade: P0 · idioma: EN · fonte: locales settings.json, api/cron/sync-orders.js, packages/integrations/src/lojaintegrada.ts · revisão: conferido contra o código em 25/12/2026 */}
 
 Loja Integrada is one of Brazil's most widely used e-commerce platforms. Connecting it to Cliqo brings three things: your **product catalogue** (for emails with a product showcase), your **order history** (which feeds the RFM segmentation and attributed revenue), and a catalogue that **updates on its own**, without you doing anything.
 
@@ -17,13 +17,13 @@ You will need two credentials, and one of them depends on your plan.
 
 ## Connecting
 
-In **Settings → Integrations**, click **Connect new store**, choose **Loja Integrada**, paste both keys — *Store API key (chave_api)* and *Application Key (Cliqo)* — and click **Connect**. The keys are checked on the spot. From then on Cliqo can read your catalogue and your orders.
+Under **Settings › Store and products**, click **Connect store**, choose **Loja Integrada**, paste both keys — *Store access key* (the API key) and *Application key* — and click **Connect**. The keys are checked on the spot. From then on Cliqo can read your catalogue and your orders.
 
-Connecting does not bring the catalogue in by itself: on the connected store's card, click **Sync everything**. After that, **New only (delta)** brings just what changed.
+The catalogue and the orders start arriving on their own a few minutes later.
 
 ## Pulling the orders
 
-On the same screen, the **Update orders now** button **pulls orders from Loja Integrada** into Cliqo. This is what populates RFM — the segmentation that separates frequent buyers from people who drifted away. Besides the button, Cliqo pulls new orders on its own once a day.
+Cliqo pulls new orders on its own, **every 5 minutes**. They populate RFM — the segmentation that separates frequent buyers from people who drifted away. To fetch right away, use **Update now** on the same screen: it brings in catalogue and order changes.
 
 The first run sweeps your **entire history** and may take several passes: it reads in blocks and remembers where it stopped. While that first sweep runs, **no customer is enrolled into a flow because of those orders** — that would fire a post-purchase message about a months-old order. Only orders that arrive afterwards, day to day, reach the triggers.
 
@@ -31,11 +31,11 @@ The first run sweeps your **entire history** and may take several passes: it rea
 
 Cliqo updates the catalogue on its own **every hour**: it brings in the products created or changed since the last time. There is nothing to set up in the Loja Integrada panel.
 
-If you changed a product and want to see it in Cliqo right away, use **New only (delta)** on the store card, under **Settings → Integrations**.
+If you changed a product and want to see it in Cliqo right away, use **Update now** under **Settings › Store and products**.
 
 ## If you would rather not integrate
 
-You can bring the catalogue in as a file, connecting nothing: under **Settings → Products**, the import accepts Loja Integrada's **official export** (XLSX) or a plain CSV. Cliqo recognises the Loja Integrada format on its own and says so on screen when it detects it.
+You can bring the catalogue in as a file, connecting nothing: under **Settings › Store and products**, the import accepts Loja Integrada's **official export** (XLSX) or a plain CSV. Cliqo recognises the Loja Integrada format on its own and says so on screen when it detects it.
 
 That is the route for anyone on a plan without API access, or for a one-off load before deciding whether to integrate.
 
